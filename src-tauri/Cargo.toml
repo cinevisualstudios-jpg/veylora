@@ -1,6 +1,6 @@
 [package]
 name = "veylora"
-version = "0.2.1"
+version = "0.2.2"
 description = "Local AI first-pass editing for Lightroom Classic"
 authors = ["Joe Malott"]
 edition = "2024"
