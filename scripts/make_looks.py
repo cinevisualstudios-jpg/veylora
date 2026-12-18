@@ -1,6 +1,6 @@
-"""Generate Retoucan's starter looks as Lightroom develop presets (.xmp).
+"""Generate Veylora's starter looks as Lightroom develop presets (.xmp).
 
-These are original settings written for Retoucan and released under the
+These are original settings written for Veylora and released under the
 project's MIT license. Run: python3 scripts/make_looks.py
 """
 import hashlib
@@ -165,7 +165,7 @@ LOOKS = {
 
 
 def uuid(name):
-    return hashlib.md5(f"retoucan-look-{name}".encode()).hexdigest().upper()
+    return hashlib.md5(f"veylora-look-{name}".encode()).hexdigest().upper()
 
 
 def fmt(v):
@@ -189,7 +189,7 @@ def xmp(name, params, sort):
     alt = lambda tag, text: (
         f"   <crs:{tag}>\n    <rdf:Alt>\n     <rdf:li xml:lang=\"x-default\">{text}</rdf:li>\n    </rdf:Alt>\n   </crs:{tag}>\n"
     )
-    return f"""<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Retoucan">
+    return f"""<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Veylora">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -205,12 +205,12 @@ def xmp(name, params, sort):
    crs:SupportsOutputReferred="True"
    crs:RequiresRGBTables="False"
    crs:CameraModelRestriction=""
-   crs:Copyright="Retoucan (MIT)"
-   crs:ContactInfo="https://github.com/joemalott/retoucan"
+   crs:Copyright="Veylora (MIT)"
+   crs:ContactInfo="https://github.com/cinevisualstudios-jpg/veylora"
    crs:Version="15.0"
    crs:ProcessVersion="11.0"
 {attrs}   crs:HasSettings="True">
-{alt("Name", name)}{alt("ShortName", name)}{alt("SortName", f"Retoucan Look {sort:02}")}{alt("Group", "Retoucan Looks")}{curve_xml}  </rdf:Description>
+{alt("Name", name)}{alt("ShortName", name)}{alt("SortName", f"Veylora Look {sort:02}")}{alt("Group", "Veylora Looks")}{curve_xml}  </rdf:Description>
  </rdf:RDF>
 </x:xmpmeta>
 """

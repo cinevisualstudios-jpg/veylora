@@ -48,7 +48,7 @@ pub fn run() {
 
 /// Lightroom plugins can't define shortcuts or add to the right-click menu,
 /// so the app registers a system-wide one: edit whatever is selected in
-/// Lightroom. Works while Lightroom is in front, as long as Retoucan is running.
+/// Lightroom. Works while Lightroom is in front, as long as Veylora is running.
 #[cfg(desktop)]
 pub const EDIT_SHORTCUT: &str = if cfg!(target_os = "macos") { "Control+Alt+Super+E" } else { "Control+Alt+Shift+E" };
 
@@ -64,12 +64,12 @@ fn register_edit_shortcut(app: &tauri::App) -> Result<(), Box<dyn std::error::Er
                 if event.state != ShortcutState::Pressed {
                     return;
                 }
-                eprintln!("retoucan: edit shortcut pressed");
+                eprintln!("veylora: edit shortcut pressed");
                 let app = app.clone();
                 tauri::async_runtime::spawn_blocking(move || {
                     let result = commands::edit_selection_blocking();
                     if let Err(e) = &result {
-                        eprintln!("retoucan: shortcut edit failed: {e}");
+                        eprintln!("veylora: shortcut edit failed: {e}");
                     }
                     // Come to the front so the progress or error is visible;
                     // the window switches to the Edit tab and follows the job.

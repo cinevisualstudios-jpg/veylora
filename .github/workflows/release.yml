@@ -1,4 +1,4 @@
-# Builds Retoucan for macOS (Apple Silicon and Intel) and Windows, and
+# Builds Veylora for macOS (Apple Silicon and Intel) and Windows, and
 # attaches the installers to the GitHub release for the tag.
 #
 # Runs on every version tag (git tag v0.3.0 && git push origin v0.3.0), or by
@@ -55,7 +55,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ env.TAG }}
-          releaseName: Retoucan ${{ env.TAG }}
+          releaseName: Veylora ${{ env.TAG }}
           # Add to the release if it already exists (its notes are kept).
           releaseDraft: false
           prerelease: false

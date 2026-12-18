@@ -12,9 +12,9 @@
 
 	onMount(async () => (exe = await api.mcpCommand()));
 
-	let claudeCode = $derived(`claude mcp add retoucan -- "${exe}" mcp`);
+	let claudeCode = $derived(`claude mcp add veylora -- "${exe}" mcp`);
 	let desktopJson = $derived(
-		JSON.stringify({ mcpServers: { retoucan: { command: exe, args: ['mcp'] } } }, null, 2)
+		JSON.stringify({ mcpServers: { veylora: { command: exe, args: ['mcp'] } } }, null, 2)
 	);
 
 	async function install() {
@@ -46,8 +46,8 @@
 			<div>
 				<h3>Lightroom Classic</h3>
 				<p class="muted">
-					The Retoucan plugin applies edits inside Lightroom, so your catalog stays safe and every slider stays editable.
-					It also adds Retoucan's starter looks and retouch presets.
+					The Veylora plugin applies edits inside Lightroom, so your catalog stays safe and every slider stays editable.
+					It also adds Veylora's starter looks and retouch presets.
 				</p>
 			</div>
 			<span class="pill">
@@ -68,14 +68,14 @@
 			<p class="muted small">Catalog: <span class="mono">{lr.catalog}</span></p>
 		{/if}
 		<p class="muted small">
-			In Lightroom you'll also find <b>Library › Plug-in Extras › Edit Selected Photos with Retoucan</b>.
+			In Lightroom you'll also find <b>Library › Plug-in Extras › Edit Selected Photos with Veylora</b>.
 		</p>
 	</div>
 
 	<div class="card">
 		<h3>AI assistants (MCP)</h3>
 		<p class="muted">
-			Let Claude or any MCP-compatible tool run Retoucan for you: "edit the photos I've selected with the Golden Film look
+			Let Claude or any MCP-compatible tool run Veylora for you: "edit the photos I've selected with the Golden Film look
 			at 40%", "learn a style from my Smith wedding catalog", and so on.
 		</p>
 		<div class="snippet">
@@ -91,7 +91,7 @@
 	</div>
 
 	<p class="muted small">
-		Retoucan runs entirely on this computer. No photos, catalogs or settings are uploaded anywhere.
+		Veylora runs entirely on this computer. No photos, catalogs or settings are uploaded anywhere.
 	</p>
 </div>
 

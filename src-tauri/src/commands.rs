@@ -174,7 +174,7 @@ pub async fn edit_selection() -> Res<JobStatus> {
 pub fn edit_selection_blocking() -> Res<JobStatus> {
     let lr = engine::lightroom_state();
     if !lr.connected {
-        return Err("Lightroom isn't connected. Open Lightroom Classic with the Retoucan plugin installed.".into());
+        return Err("Lightroom isn't connected. Open Lightroom Classic with the Veylora plugin installed.".into());
     }
     if lr.selected.is_empty() {
         return Err("Select some photos in Lightroom first.".into());
@@ -188,7 +188,7 @@ pub fn job_status(id: String) -> JobStatus {
     engine::job_status(&id)
 }
 
-/// The command an MCP client should run to talk to Retoucan.
+/// The command an MCP client should run to talk to Veylora.
 #[tauri::command]
 pub fn mcp_command() -> Res<String> {
     let exe = std::env::current_exe().map_err(err)?;
@@ -206,7 +206,7 @@ pub struct CatalogPhoto {
     label: Option<String>,
     capture_time: Option<String>,
     exists: bool,
-    retoucan: bool,
+    veylora: bool,
 }
 
 #[derive(Serialize)]
@@ -235,7 +235,7 @@ pub async fn catalog_photos(catalog: Option<String>) -> Res<CatalogPhotos> {
                 label: p.label,
                 capture_time: p.capture_time,
                 exists: p.exists,
-                retoucan: p.retoucan,
+                veylora: p.veylora,
             })
             .collect();
         photos.sort_by(|a, b| a.capture_time.cmp(&b.capture_time).then(a.name.cmp(&b.name)));
@@ -289,7 +289,7 @@ pub async fn edit_photos(paths: Vec<String>, collection: Option<String>) -> Res<
     .map_err(err)?
 }
 
-/// "undo" (back to before Retoucan) or "cleanup" (keep edits, drop the undo
+/// "undo" (back to before Veylora) or "cleanup" (keep edits, drop the undo
 /// snapshots) for these photos.
 #[tauri::command]
 pub fn photo_action(action: String, paths: Vec<String>) -> Res<JobStatus> {

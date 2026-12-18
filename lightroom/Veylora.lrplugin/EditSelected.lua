@@ -1,4 +1,4 @@
--- Send the selected photos to Retoucan. It predicts the edits and queues a
+-- Send the selected photos to Veylora. It predicts the edits and queues a
 -- job, which the background watcher applies a moment later.
 local LrTasks = import 'LrTasks'
 local LrDialogs = import 'LrDialogs'
@@ -9,8 +9,8 @@ LrTasks.startAsyncTask(function()
   Bridge.writeState(cfg)
   local rc = Bridge.runApp(cfg, 'edit-selection')
   if rc ~= 0 then
-    LrDialogs.message('Retoucan could not edit these photos',
-      'Open the Retoucan app to check that a style is chosen, then try again.', 'critical')
+    LrDialogs.message('Veylora could not edit these photos',
+      'Open the Veylora app to check that a style is chosen, then try again.', 'critical')
     return
   end
   Bridge.processJobs(cfg)

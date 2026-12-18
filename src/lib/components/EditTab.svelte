@@ -30,7 +30,7 @@
 		shortcut?: ShortcutResult | null;
 	} = $props();
 
-	const TEST_COLLECTION = 'Retoucan test batch';
+	const TEST_COLLECTION = 'Veylora test batch';
 	const RETOUCH_LABELS: Record<string, string> = {
 		subject: 'Brighten subject',
 		background: 'Darken background',
@@ -148,11 +148,11 @@
 		run('undoing', 'ready', () => api.photoAction('undo', tested), () => {
 			edited = edited.filter((p) => !tested.includes(p));
 			tested = [];
-			notice = 'The samples are back to how they were before Retoucan.';
+			notice = 'The samples are back to how they were before Veylora.';
 		});
 	const undoAll = () =>
 		run('undoing', 'ready', () => api.photoAction('undo', edited), () => {
-			notice = `${edited.length} photos are back to how they were before Retoucan.`;
+			notice = `${edited.length} photos are back to how they were before Veylora.`;
 			edited = [];
 			tested = [];
 		});
@@ -281,7 +281,7 @@
 						<strong>Done. {plural(edited.length)} edited.</strong>
 						{#if job?.message}<div class="muted small">{job.message}</div>{/if}
 						<div class="muted small">
-							Each photo has a “Before Retoucan” snapshot, so you can undo. When you're happy, keep the edits and clean
+							Each photo has a “Before Veylora” snapshot, so you can undo. When you're happy, keep the edits and clean
 							the snapshots up.
 						</div>
 					</div>

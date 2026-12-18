@@ -18,7 +18,7 @@ export type LookSummary = {
 	kind: string;
 	path: string;
 	has_table: boolean;
-	/** A starter look Retoucan installed, not one found in Lightroom. */
+	/** A starter look Veylora installed, not one found in Lightroom. */
 	builtin: boolean;
 };
 export type LightroomState = {
@@ -56,7 +56,7 @@ export type CatalogPhoto = {
 	label: string | null;
 	capture_time: string | null;
 	exists: boolean;
-	retoucan: boolean;
+	veylora: boolean;
 };
 export type RetouchOption = { id: string; label: string };
 export type Progress = { stage: string; done: number; total: number };

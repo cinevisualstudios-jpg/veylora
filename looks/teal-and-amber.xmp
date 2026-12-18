@@ -1,4 +1,4 @@
-<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Retoucan">
+<x:xmpmeta xmlns:x="adobe:ns:meta/" x:xmptk="Veylora">
  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
   <rdf:Description rdf:about=""
     xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"
@@ -14,8 +14,8 @@
    crs:SupportsOutputReferred="True"
    crs:RequiresRGBTables="False"
    crs:CameraModelRestriction=""
-   crs:Copyright="Retoucan (MIT)"
-   crs:ContactInfo="https://github.com/joemalott/retoucan"
+   crs:Copyright="Veylora (MIT)"
+   crs:ContactInfo="https://github.com/cinevisualstudios-jpg/veylora"
    crs:Version="15.0"
    crs:ProcessVersion="11.0"
    crs:Contrast2012="+15"
@@ -43,12 +43,12 @@
    </crs:ShortName>
    <crs:SortName>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Retoucan Look 05</rdf:li>
+     <rdf:li xml:lang="x-default">Veylora Look 05</rdf:li>
     </rdf:Alt>
    </crs:SortName>
    <crs:Group>
     <rdf:Alt>
-     <rdf:li xml:lang="x-default">Retoucan Looks</rdf:li>
+     <rdf:li xml:lang="x-default">Veylora Looks</rdf:li>
     </rdf:Alt>
    </crs:Group>
   </rdf:Description>

@@ -80,7 +80,7 @@
 	<header>
 		<h2>Styles</h2>
 		<p class="muted">
-			A style is what Retoucan learns from photos you've already edited: how you set exposure, white balance and tone for
+			A style is what Veylora learns from photos you've already edited: how you set exposure, white balance and tone for
 			different kinds of light. Point it at any edited Lightroom catalog. It only reads; nothing in the catalog changes.
 		</p>
 	</header>

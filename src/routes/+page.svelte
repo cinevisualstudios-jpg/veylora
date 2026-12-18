@@ -75,7 +75,7 @@
 		<div class="brand">
 			<Logo size={36} />
 			<div>
-				<h1>Retoucan</h1>
+				<h1>Veylora</h1>
 				<p class="muted small">Your style, first pass</p>
 			</div>
 		</div>

@@ -1,8 +1,8 @@
-//! Everything Retoucan can do, in one place. The desktop UI, the command
+//! Everything Veylora can do, in one place. The desktop UI, the command
 //! line, and the MCP server are thin wrappers around these functions.
 //!
-//! Lightroom stays the only writer of its catalog: Retoucan drops edit jobs
-//! into a bridge folder and the Retoucan Lightroom plugin applies them.
+//! Lightroom stays the only writer of its catalog: Veylora drops edit jobs
+//! into a bridge folder and the Veylora Lightroom plugin applies them.
 
 use anyhow::{anyhow, bail, Context, Result};
 use rayon::prelude::*;
@@ -14,7 +14,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::{catalog, features, presets, raw, style};
 
-pub const APP_ID: &str = "com.joemalott.retoucan";
+pub const APP_ID: &str = "com.cinevisualstudios.veylora";
 
 pub fn app_dir() -> PathBuf {
     dirs::data_dir().unwrap_or_else(std::env::temp_dir).join(APP_ID)
@@ -157,7 +157,7 @@ pub fn train_style(catalog_path: &Path, name: &str, progress: &(dyn Fn(Progress)
         .collect();
     if photos.len() < 20 {
         bail!(
-            "Found {} edited photos with their original files. Retoucan needs at least 20 (a few hundred is better). \
+            "Found {} edited photos with their original files. Veylora needs at least 20 (a few hundred is better). \
              If the photos live on an external drive, plug it in first.",
             photos.len()
         );
@@ -209,7 +209,7 @@ pub struct LookSummary {
     pub kind: String,
     pub path: PathBuf,
     pub has_table: bool,
-    /// One of the starter looks Retoucan installs, rather than a preset
+    /// One of the starter looks Veylora installs, rather than a preset
     /// found in the photographer's own Lightroom presets.
     pub builtin: bool,
 }
@@ -217,9 +217,9 @@ pub struct LookSummary {
 pub fn list_looks() -> Vec<LookSummary> {
     presets::list()
         .into_iter()
-        .filter(|p| p.group != "Retoucan")
+        .filter(|p| p.group != "Veylora")
         .map(|p| LookSummary {
-            builtin: p.path.parent().and_then(|d| d.file_name()).is_some_and(|n| n == "Retoucan Looks"),
+            builtin: p.path.parent().and_then(|d| d.file_name()).is_some_and(|n| n == "Veylora Looks"),
             uuid: p.uuid,
             name: p.name.trim().to_string(),
             group: p.group.trim().to_string(),
@@ -230,7 +230,7 @@ pub fn list_looks() -> Vec<LookSummary> {
         .collect()
 }
 
-/// The folder Retoucan scans for looks: Lightroom's own presets folder.
+/// The folder Veylora scans for looks: Lightroom's own presets folder.
 pub fn presets_folder() -> Option<PathBuf> {
     presets::settings_dir()
 }
@@ -349,9 +349,9 @@ pub fn queue_job(edits: &[PhotoEdit], r: &Resolved, collection: Option<&str>) ->
     for id in &r.retouch {
         if let Some(x) = presets::RETOUCH.iter().find(|x| x.id == id) {
             lua += &format!(
-                " {{ uuid = {}, group = [[Retoucan]], name = {} }},",
+                " {{ uuid = {}, group = [[Veylora]], name = {} }},",
                 lua_str(&presets::retouch_uuid(id)),
-                lua_str(&format!("Retoucan - {}", x.label))
+                lua_str(&format!("Veylora - {}", x.label))
             );
         }
     }
@@ -407,7 +407,7 @@ pub fn edit(paths: &[PathBuf], opts: &EditOptions) -> Result<(JobStatus, Vec<Pho
     Ok((queue_job(&edits, &r, opts.collection.as_deref())?, edits))
 }
 
-/// Queue an action for these photos: "undo" (back to the Before Retoucan
+/// Queue an action for these photos: "undo" (back to the Before Veylora
 /// snapshot), "cleanup" (keep the edits, drop the snapshot) or "check"
 /// (re-run mask detection, drop masks that found nothing).
 pub fn queue_action(action: &str, paths: &[PathBuf]) -> Result<JobStatus> {
@@ -449,7 +449,7 @@ pub struct LightroomState {
 /// What the plugin last reported. It refreshes every couple of seconds while
 /// Lightroom is open, so a stale heartbeat means Lightroom is closed.
 pub fn lightroom_state() -> LightroomState {
-    let installed = lightroom_modules_dir().map(|d| d.join("Retoucan.lrplugin/Info.lua").exists()).unwrap_or(false);
+    let installed = lightroom_modules_dir().map(|d| d.join("Veylora.lrplugin/Info.lua").exists()).unwrap_or(false);
     let p = bridge_dir().join("state.json");
     let Some(v) = std::fs::read(&p).ok().and_then(|b| serde_json::from_slice::<Value>(&b).ok()) else {
         return LightroomState { plugin_installed: installed, ..Default::default() };
@@ -472,9 +472,9 @@ pub fn lightroom_state() -> LightroomState {
 /// Where Lightroom writes the plugin's LrLogger file.
 pub fn plugin_log_path() -> Option<PathBuf> {
     if cfg!(target_os = "windows") {
-        dirs::data_local_dir().map(|d| d.join("Adobe/Lightroom/Logs/LrClassicLogs/Retoucan.log"))
+        dirs::data_local_dir().map(|d| d.join("Adobe/Lightroom/Logs/LrClassicLogs/Veylora.log"))
     } else {
-        dirs::home_dir().map(|d| d.join("Library/Logs/Adobe/Lightroom/LrClassicLogs/Retoucan.log"))
+        dirs::home_dir().map(|d| d.join("Library/Logs/Adobe/Lightroom/LrClassicLogs/Veylora.log"))
     }
 }
 
@@ -489,10 +489,10 @@ fn lightroom_running() -> bool {
 }
 
 /// Everything needed to tell why an edit didn't reach Lightroom, for
-/// `retoucan doctor` and bug reports.
+/// `veylora doctor` and bug reports.
 pub fn doctor() -> Value {
     let lr = lightroom_state();
-    let plugin_dir = lightroom_modules_dir().map(|d| d.join("Retoucan.lrplugin"));
+    let plugin_dir = lightroom_modules_dir().map(|d| d.join("Veylora.lrplugin"));
     let outdated: Vec<&str> = match &plugin_dir {
         Some(dir) => PLUGIN_FILES
             .iter()
@@ -551,12 +551,12 @@ pub fn doctor() -> Value {
 }
 
 const PLUGIN_FILES: &[(&str, &str)] = &[
-    ("Info.lua", include_str!("../../lightroom/Retoucan.lrplugin/Info.lua")),
-    ("Bridge.lua", include_str!("../../lightroom/Retoucan.lrplugin/Bridge.lua")),
-    ("Init.lua", include_str!("../../lightroom/Retoucan.lrplugin/Init.lua")),
-    ("Shutdown.lua", include_str!("../../lightroom/Retoucan.lrplugin/Shutdown.lua")),
-    ("EditSelected.lua", include_str!("../../lightroom/Retoucan.lrplugin/EditSelected.lua")),
-    ("ApplyNow.lua", include_str!("../../lightroom/Retoucan.lrplugin/ApplyNow.lua")),
+    ("Info.lua", include_str!("../../lightroom/Veylora.lrplugin/Info.lua")),
+    ("Bridge.lua", include_str!("../../lightroom/Veylora.lrplugin/Bridge.lua")),
+    ("Init.lua", include_str!("../../lightroom/Veylora.lrplugin/Init.lua")),
+    ("Shutdown.lua", include_str!("../../lightroom/Veylora.lrplugin/Shutdown.lua")),
+    ("EditSelected.lua", include_str!("../../lightroom/Veylora.lrplugin/EditSelected.lua")),
+    ("ApplyNow.lua", include_str!("../../lightroom/Veylora.lrplugin/ApplyNow.lua")),
 ];
 
 const STARTER_LOOKS: &[(&str, &str)] = &[
@@ -578,10 +578,10 @@ const STARTER_LOOKS: &[(&str, &str)] = &[
 ];
 
 /// Install (or update) the Lightroom plugin, the retouch presets, and
-/// Retoucan's starter looks.
+/// Veylora's starter looks.
 /// Lightroom picks both up the next time it starts.
 pub fn install_plugin() -> Result<PathBuf> {
-    let dir = lightroom_modules_dir().ok_or_else(|| anyhow!("can't find Lightroom's plugin folder"))?.join("Retoucan.lrplugin");
+    let dir = lightroom_modules_dir().ok_or_else(|| anyhow!("can't find Lightroom's plugin folder"))?.join("Veylora.lrplugin");
     std::fs::create_dir_all(&dir)?;
     for (name, body) in PLUGIN_FILES {
         std::fs::write(dir.join(name), body)?;
@@ -598,7 +598,7 @@ pub fn install_plugin() -> Result<PathBuf> {
         ),
     )?;
     write_retouch_presets(None)?;
-    let looks = presets::settings_dir().ok_or_else(|| anyhow!("no presets folder"))?.join("Retoucan Looks");
+    let looks = presets::settings_dir().ok_or_else(|| anyhow!("no presets folder"))?.join("Veylora Looks");
     std::fs::create_dir_all(&looks)?;
     for (name, body) in STARTER_LOOKS {
         std::fs::write(looks.join(name), body)?;

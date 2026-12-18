@@ -1,6 +1,6 @@
--- The link between Lightroom and the Retoucan app: a shared folder.
+-- The link between Lightroom and the Veylora app: a shared folder.
 --   bridge/state.json   written here every ~2s: catalog path + selection
---   bridge/jobs/*.lua   written by Retoucan: edits to apply
+--   bridge/jobs/*.lua   written by Veylora: edits to apply
 --   bridge/done/*.json  written here once a job is applied
 
 local LrApplication = import 'LrApplication'
@@ -12,8 +12,8 @@ local LrProgressScope = import 'LrProgressScope'
 
 local Bridge = { busy = false }
 
--- Written to Lightroom's log folder (LrClassicLogs/Retoucan.log).
-local log = (import 'LrLogger')('Retoucan')
+-- Written to Lightroom's log folder (LrClassicLogs/Veylora.log).
+local log = (import 'LrLogger')('Veylora')
 log:enable('logfile')
 Bridge.log = log
 
@@ -61,7 +61,7 @@ end
 -- Find presets by UUID, falling back to group + name. Lightroom gives
 -- presets its own UUIDs, which don't match the crs:UUID in the .xmp file.
 -- Each wanted entry is { uuid, group, name }; results are keyed by uuid.
--- Lightroom may show "Retoucan - Smooth skin" as just "Smooth skin".
+-- Lightroom may show "Veylora - Smooth skin" as just "Smooth skin".
 local function findPresets(cfg, wanted)
   local found, byUuid, seen = {}, {}, {}
   for _, w in ipairs(wanted) do byUuid[w.uuid] = w end
@@ -90,7 +90,7 @@ local function findPresets(cfg, wanted)
   return found
 end
 
-local SNAPSHOT = 'Before Retoucan'
+local SNAPSHOT = 'Before Veylora'
 
 local function findSnapshot(photo)
   local ok, snaps = LrTasks.pcall(function() return photo:getDevelopSnapshots() end)
@@ -103,19 +103,19 @@ end
 
 local function findKeyword(catalog)
   for _, k in ipairs(catalog:getKeywords()) do
-    if k:getName() == 'Retoucan' then return k end
+    if k:getName() == 'Veylora' then return k end
   end
   return nil
 end
 
--- Mask safety checks. After Lightroom's AI detection each Retoucan mask is
+-- Mask safety checks. After Lightroom's AI detection each Veylora mask is
 -- one of: found (has a MaskDigest), empty (ErrorReason ~= 0: nothing to find,
 -- e.g. no faces or no sky in the photo) or pending (not computed yet).
 local function maskStatus(photo)
   local groups = photo:getDevelopSettings().MaskGroupBasedCorrections or {}
   local empty, pending = {}, 0
   for i, g in ipairs(groups) do
-    if tostring(g.CorrectionName or ''):find('^Retoucan ') then
+    if tostring(g.CorrectionName or ''):find('^Veylora ') then
       local masks = g.CorrectionMasks or {}
       local failed, waiting = 0, 0
       for _, m in ipairs(masks) do
@@ -155,8 +155,8 @@ local function finishMasks(catalog, photos, onProgress)
         if empty[j] then removed = removed + 1 else keep[#keep + 1] = g end
       end
       LrTasks.pcall(function()
-        catalog:withWriteAccessDo('Retoucan remove empty masks', function()
-          photo:applyDevelopSettings({ MaskGroupBasedCorrections = keep }, 'Retoucan remove empty masks')
+        catalog:withWriteAccessDo('Veylora remove empty masks', function()
+          photo:applyDevelopSettings({ MaskGroupBasedCorrections = keep }, 'Veylora remove empty masks')
         end, { timeout = 30 })
       end)
     end
@@ -166,7 +166,7 @@ local function finishMasks(catalog, photos, onProgress)
   return removed, attention
 end
 
-local ATTENTION = 'Retoucan: check these'
+local ATTENTION = 'Veylora: check these'
 
 local function maskNotes(notes, removed, attention)
   if removed > 0 then
@@ -177,7 +177,7 @@ local function maskNotes(notes, removed, attention)
   end
 end
 
--- undo: back to the "Before Retoucan" snapshot, then forget it.
+-- undo: back to the "Before Veylora" snapshot, then forget it.
 -- cleanup: keep the edits, drop the snapshot.
 -- applyDevelopSnapshot/deleteDevelopSnapshot do their own catalog writes and
 -- are silently ignored inside withWriteAccessDo, so they run outside it.
@@ -189,7 +189,7 @@ local function applyAction(job)
       local photo = catalog:findPhotoByPath(path)
       if photo then photos[#photos + 1] = photo end
     end
-    local progress = LrProgressScope { title = 'Retoucan: checking masks on ' .. #photos .. ' photos' }
+    local progress = LrProgressScope { title = 'Veylora: checking masks on ' .. #photos .. ' photos' }
     local removed, attention = finishMasks(catalog, photos, function(i, n) progress:setPortionComplete(i, n) end)
     progress:done()
     if #attention > 0 then LrTasks.pcall(showInCollection, catalog, ATTENTION, attention) end
@@ -200,7 +200,7 @@ local function applyAction(job)
   end
   local keyword = findKeyword(catalog)
   local done, skipped = 0, 0
-  local title = job.action == 'undo' and 'Retoucan: undoing ' or 'Retoucan: cleaning up '
+  local title = job.action == 'undo' and 'Veylora: undoing ' or 'Veylora: cleaning up '
   local progress = LrProgressScope { title = title .. #job.photos .. ' photos' }
   local undone = {}
   for i, path in ipairs(job.photos) do
@@ -220,25 +220,25 @@ local function applyAction(job)
     progress:setPortionComplete(i, #job.photos)
   end
   if #undone > 0 then
-    catalog:withWriteAccessDo('Retoucan undo', function()
+    catalog:withWriteAccessDo('Veylora undo', function()
       for _, photo in ipairs(undone) do
         if keyword then photo:removeKeyword(keyword) end
         -- Applying a snapshot merges settings, so masks it doesn't mention
-        -- survive. Drop Retoucan's own masks; keep any the user added.
+        -- survive. Drop Veylora's own masks; keep any the user added.
         local groups = photo:getDevelopSettings().MaskGroupBasedCorrections or {}
         local keep = {}
         for _, g in ipairs(groups) do
-          if not tostring(g.CorrectionName or ''):find('^Retoucan ') then keep[#keep + 1] = g end
+          if not tostring(g.CorrectionName or ''):find('^Veylora ') then keep[#keep + 1] = g end
         end
         if #keep < #groups then
-          photo:applyDevelopSettings({ MaskGroupBasedCorrections = keep }, 'Retoucan undo masks')
+          photo:applyDevelopSettings({ MaskGroupBasedCorrections = keep }, 'Veylora undo masks')
         end
       end
     end, { timeout = 60 })
   end
   progress:done()
   local verb = job.action == 'undo' and 'undone' or 'cleaned up'
-  local message = skipped > 0 and (skipped .. ' photos had no Retoucan snapshot to ' .. job.action .. '.') or ''
+  local message = skipped > 0 and (skipped .. ' photos had no Veylora snapshot to ' .. job.action .. '.') or ''
   Bridge.log:info(job.action .. ': ' .. done .. ' ' .. verb .. ', ' .. skipped .. ' skipped')
   return { applied = done, skipped = skipped, message = message }
 end
@@ -246,7 +246,7 @@ end
 -- Put a job's photos in a collection (replacing what was there) and show it.
 local function showInCollection(catalog, name, photos)
   local collection
-  catalog:withWriteAccessDo('Retoucan collection', function()
+  catalog:withWriteAccessDo('Veylora collection', function()
     collection = catalog:createCollection(name, nil, true)
     if collection then
       collection:removeAllPhotos()
@@ -291,13 +291,13 @@ local function applyJob(cfg, jobPath)
   local total = #job.photos
   local progressPath = LrPathUtils.child(LrPathUtils.child(cfg.bridge, 'progress'), tostring(job.id) .. '.json')
   LrFileUtils.createAllDirectories(LrPathUtils.parent(progressPath))
-  -- Retoucan shows this while the job runs.
+  -- Veylora shows this while the job runs.
   local function report(stage, done, count)
     writeFile(progressPath, '{"stage": ' .. jsonString(stage) .. ', "done": ' .. done .. ', "total": ' .. count .. '}')
   end
 
   local function editPhoto(photo, item, keyword)
-    -- Keep the photo's pre-Retoucan state so it can be undone in one click.
+    -- Keep the photo's pre-Veylora state so it can be undone in one click.
     -- Only the first time: re-editing must not overwrite the true original.
     if not findSnapshot(photo) then
       local ok, e = LrTasks.pcall(function() photo:createDevelopSnapshot(SNAPSHOT, false) end)
@@ -305,15 +305,15 @@ local function applyJob(cfg, jobPath)
     end
     local before = photo:getDevelopSettings().Look
     if lookPreset then photo:applyDevelopPreset(lookPreset, _PLUGIN) end
-    photo:applyDevelopSettings(item.settings, 'Retoucan')
+    photo:applyDevelopSettings(item.settings, 'Veylora')
     if lookPreset and job.look.amount < 0.999 then
       -- Presets that carry a profile look (color table) get the Amount;
-      -- the sliders were already blended at that amount by Retoucan.
+      -- the sliders were already blended at that amount by Veylora.
       LrTasks.pcall(function()
         local look = photo:getDevelopSettings().Look
         if look and (not before or look.Name ~= before.Name) then
           look.Amount = job.look.amount
-          photo:applyDevelopSettings({ Look = look }, 'Retoucan look amount')
+          photo:applyDevelopSettings({ Look = look }, 'Veylora look amount')
         end
       end)
     end
@@ -325,15 +325,15 @@ local function applyJob(cfg, jobPath)
 
   -- Apply in batches so a long job doesn't hold one huge write transaction,
   -- and an error only loses its own batch.
-  local progress = LrProgressScope { title = 'Retoucan: editing ' .. total .. ' photos' }
+  local progress = LrProgressScope { title = 'Veylora: editing ' .. total .. ' photos' }
   local BATCH = 25
   local canceled = false
   for start = 1, total, BATCH do
     if progress:isCanceled() then canceled = true break end
     local ok, e = LrTasks.pcall(function()
-      catalog:withWriteAccessDo('Retoucan edits', function()
+      catalog:withWriteAccessDo('Veylora edits', function()
         -- Tag edited photos so they can be found (and skipped) later.
-        local keyword = catalog:createKeyword('Retoucan', {}, false, nil, true)
+        local keyword = catalog:createKeyword('Veylora', {}, false, nil, true)
         for i = start, math.min(start + BATCH - 1, total) do
           local item = job.photos[i]
           local photo = catalog:findPhotoByPath(item.path)
@@ -363,7 +363,7 @@ local function applyJob(cfg, jobPath)
   -- runs Photo > Develop Settings > Update AI Settings.
   if #retouch > 0 and #edited > 0 and not canceled then
     if edited[1].updateAISettings then
-      local aiProgress = LrProgressScope { title = 'Retoucan: detecting masks on ' .. #edited .. ' photos' }
+      local aiProgress = LrProgressScope { title = 'Veylora: detecting masks on ' .. #edited .. ' photos' }
       local removed, attention = finishMasks(catalog, edited, function(i, n)
         aiProgress:setPortionComplete(i, n)
         report('Detecting masks', i, n)
@@ -450,7 +450,7 @@ function Bridge.watch()
     end
     local function current() return LrFileUtils.readFile(tokenPath) == token end
     -- The heartbeat gets its own task: a long job (mask detection on hundreds
-    -- of photos) blocks the job loop, and Retoucan must still see Lightroom
+    -- of photos) blocks the job loop, and Veylora must still see Lightroom
     -- as open while it runs.
     LrTasks.startAsyncTask(function()
       while current() do

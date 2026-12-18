@@ -10,7 +10,7 @@ vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 
 # Never commit photographers' catalogs or third-party presets/LUTs.
-# Retoucan's own looks live in looks/ and are allowed explicitly.
+# Veylora's own looks live in looks/ and are allowed explicitly.
 *.lrcat
 *.lrcat-*
 *.lrdata
